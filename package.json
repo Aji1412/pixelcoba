@@ -1,0 +1,42 @@
+{
+  "name": "ze-cinematic-pixel-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Standalone cinematic 2.5D pixel-art rendering engine built with TypeScript and Three.js.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "capture": "node scripts/capture.mjs",
+    "record": "node scripts/record.mjs",
+    "logs:check": "node scripts/check-logs.mjs",
+    "clean": "node scripts/clean.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/three": "^0.187.0",
+    "eslint": "^10.14.0",
+    "eslint-config-prettier": "^10.1.8",
+    "ffmpeg-static": "^5.3.0",
+    "playwright": "^1.64.1",
+    "prettier": "^3.9.10",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.72.1",
+    "vite": "^8.3.5",
+    "vitest": "^5.0.5"
+  }
+}

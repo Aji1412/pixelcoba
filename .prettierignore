@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+shots/
+logs/
+package-lock.json
+kickoff.md
