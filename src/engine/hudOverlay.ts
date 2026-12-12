@@ -1,9 +1,11 @@
+import { DEFAULT_STORY, type StoryConfig } from '../config/storyConfig';
 import { STYLE_CONFIG } from '../config/styleConfig';
 import { clamp, type FrameState } from './timeline';
 
 export interface HudState {
   readonly frameState: FrameState;
   readonly calloutScreenPos: { readonly x: number; readonly y: number } | null;
+  readonly story?: StoryConfig;
 }
 
 interface CaptionSpan {
@@ -182,13 +184,13 @@ export class HudOverlay {
     const { ctx } = this;
     const { width, height } = STYLE_CONFIG.display;
     const { sceneIndex, localTime, dissolveProgress } = state.frameState;
+    const story = state.story ?? DEFAULT_STORY;
+    const sc = story.scenes[sceneIndex];
 
     ctx.clearRect(0, 0, width, height);
     if (dissolveProgress > 0.05) return;
 
     // 1. Top-Left Metadata + Top-Right Tally Counter
-    const metaLabels = ['1984 · NORTH REEF', 'ALERT · FREQ 44.8', 'TODAY · NO RESPONSE'] as const;
-    const counterVals = ['0', '1', 'ALL'] as const;
     const isRedBar = sceneIndex === 1;
 
     ctx.save();
@@ -197,9 +199,9 @@ export class HudOverlay {
     if (isRedBar) {
       ctx.fillStyle = '#e82832';
       ctx.fillRect(46, 118, 6, 20);
-      drawOutlinedText(ctx, metaLabels[sceneIndex], 60, 134, '#e6eaf2', 4);
+      drawOutlinedText(ctx, sc.metaLabel, 60, 134, '#e6eaf2', 4);
     } else {
-      drawOutlinedText(ctx, metaLabels[sceneIndex], 46, 134, '#dce2ec', 4);
+      drawOutlinedText(ctx, sc.metaLabel, 46, 134, '#dce2ec', 4);
     }
 
     const cardX = width - 178;
@@ -213,45 +215,38 @@ export class HudOverlay {
     ctx.font = 'bold 13px ui-monospace, "Courier New", monospace';
     ctx.fillStyle = '#9aa6bc';
     ctx.textAlign = 'center';
-    ctx.fillText('SIGNALS', cardX + 66, cardY + 20);
+    ctx.fillText(story.counterLabel, cardX + 66, cardY + 20);
     ctx.font = 'bold 21px ui-monospace, "Courier New", monospace';
     ctx.fillStyle = sceneIndex === 2 ? '#f5b82e' : '#ffffff';
-    ctx.fillText(counterVals[sceneIndex], cardX + 66, cardY + 45);
+    ctx.fillText(sc.counterValue, cardX + 66, cardY + 45);
     ctx.restore();
 
-    // 2. Scene-Specific Captions (52 chars/s snappy typewriter), Title Card & 3D-Anchored Callouts
+    // 2. Scene-Specific Captions, Title Card & 3D-Anchored Callouts
     ctx.save();
     ctx.font = 'bold 28px ui-monospace, "Courier New", monospace';
 
     if (sceneIndex === 0) {
       if (localTime >= 0.15 && localTime < 2.35) {
         const chars = Math.floor((localTime - 0.15) * 56);
-        drawTypewriterLine(
-          ctx,
-          [{ text: 'Every night you guard the beam.', color: '#ffffff' }],
-          292,
-          chars,
-          width,
-        );
+        drawTypewriterLine(ctx, [{ text: sc.line1, color: '#ffffff' }], 292, chars, width);
         drawTypewriterLine(
           ctx,
           [
-            { text: 'Tonight it answers ', color: '#ffffff' },
-            { text: 'back.', color: '#e83038' },
+            { text: sc.line2Prefix, color: '#ffffff' },
+            { text: sc.line2Accent, color: sc.accentColor },
           ],
           332,
-          Math.max(0, chars - 31),
+          Math.max(0, chars - sc.line1.length),
           width,
         );
       } else if (localTime >= 2.4 && localTime <= 4.45) {
-        // Positioned cleanly in upper sky above Keeper's hood/eyes
         ctx.textAlign = 'center';
         ctx.font = 'bold 24px ui-monospace, "Courier New", monospace';
-        drawOutlinedText(ctx, 'YOUR LIFE AS', width * 0.5, 290, '#e8ecf4', 5);
+        drawOutlinedText(ctx, story.heroTop, width * 0.5, 290, '#e8ecf4', 5);
         ctx.font = 'bold 78px ui-monospace, "Courier New", monospace';
-        drawOutlinedText(ctx, 'UNIT-09', width * 0.5, 370, '#ffffff', 8);
+        drawOutlinedText(ctx, story.heroTitle, width * 0.5, 370, '#ffffff', 8);
         ctx.font = 'bold 18px ui-monospace, "Courier New", monospace';
-        drawOutlinedText(ctx, 'THE SIGNAL KEEPER · SECTOR 04', width * 0.5, 412, '#f5c868', 4);
+        drawOutlinedText(ctx, story.heroSubtitle, width * 0.5, 412, '#f5c868', 4);
       }
 
       if (state.calloutScreenPos) {
@@ -259,8 +254,8 @@ export class HudOverlay {
           ctx,
           state.calloutScreenPos.x,
           state.calloutScreenPos.y,
-          'BRASS LANTERN:',
-          'LAST POWER SOURCE',
+          sc.calloutLine1,
+          sc.calloutLine2,
           360,
           895,
         );
@@ -268,21 +263,15 @@ export class HudOverlay {
     } else if (sceneIndex === 1) {
       if (localTime >= 0.15) {
         const chars = Math.floor((localTime - 0.15) * 56);
-        drawTypewriterLine(
-          ctx,
-          [{ text: 'The ocean floor is silent.', color: '#ffffff' }],
-          278,
-          chars,
-          width,
-        );
+        drawTypewriterLine(ctx, [{ text: sc.line1, color: '#ffffff' }], 278, chars, width);
         drawTypewriterLine(
           ctx,
           [
-            { text: 'Something underneath is ', color: '#ffffff' },
-            { text: 'calling.', color: '#e83038' },
+            { text: sc.line2Prefix, color: '#ffffff' },
+            { text: sc.line2Accent, color: sc.accentColor },
           ],
           318,
-          Math.max(0, chars - 26),
+          Math.max(0, chars - sc.line1.length),
           width,
         );
       }
@@ -292,8 +281,8 @@ export class HudOverlay {
           ctx,
           state.calloutScreenPos.x,
           state.calloutScreenPos.y,
-          'RECEIVER MK-IV:',
-          'UNKNOWN ORIGIN',
+          sc.calloutLine1,
+          sc.calloutLine2,
           368,
           895,
         );
@@ -301,37 +290,25 @@ export class HudOverlay {
     } else if (sceneIndex === 2) {
       if (localTime >= 0.15 && localTime < 2.45) {
         const chars = Math.floor((localTime - 0.15) * 54);
-        drawTypewriterLine(
-          ctx,
-          [{ text: 'It rose from the trench.', color: '#ffffff' }],
-          286,
-          chars,
-          width,
-        );
+        drawTypewriterLine(ctx, [{ text: sc.line1, color: '#ffffff' }], 286, chars, width);
         drawTypewriterLine(
           ctx,
           [
-            { text: 'Now it knows your ', color: '#ffffff' },
-            { text: 'name.', color: '#b05cff' },
+            { text: sc.line2Prefix, color: '#ffffff' },
+            { text: sc.line2Accent, color: sc.accentColor },
           ],
           326,
-          Math.max(0, chars - 24),
+          Math.max(0, chars - sc.line1.length),
           width,
         );
       } else if (localTime >= 2.7) {
         const chars = Math.floor((localTime - 2.7) * 44);
+        drawTypewriterLine(ctx, [{ text: story.outroLine1, color: '#ffffff' }], 465, chars, width);
         drawTypewriterLine(
           ctx,
-          [{ text: 'Which life would you', color: '#ffffff' }],
-          465,
-          chars,
-          width,
-        );
-        drawTypewriterLine(
-          ctx,
-          [{ text: 'live next?', color: '#f5b82e' }],
+          [{ text: story.outroLine2, color: '#f5b82e' }],
           508,
-          Math.max(0, chars - 20),
+          Math.max(0, chars - story.outroLine1.length),
           width,
         );
         drawConstellation(ctx, (localTime - 2.7) / 1.1, width, height);
@@ -342,8 +319,8 @@ export class HudOverlay {
           ctx,
           state.calloutScreenPos.x,
           state.calloutScreenPos.y,
-          'SIGNAL SOURCE:',
-          'DEPTH 4,200 M',
+          sc.calloutLine1,
+          sc.calloutLine2,
           375,
           885,
         );

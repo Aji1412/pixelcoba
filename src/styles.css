@@ -51,3 +51,34 @@ body {
 .hud-canvas {
   pointer-events: none;
 }
+
+.player-bar {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 20;
+  background: rgba(10, 10, 14, 0.88);
+  border: 1px solid #d6dce8;
+  padding: 6px 10px;
+}
+
+.player-bar button {
+  background: #141824;
+  color: #e6eaf2;
+  border: 1px solid #566078;
+  font-family: ui-monospace, 'Courier New', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.player-bar button.active {
+  background: #2b1014;
+  border-color: #e83038;
+  color: #ff6b72;
+}
+

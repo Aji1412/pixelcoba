@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { DEFAULT_STORY, type StoryConfig } from '../config/storyConfig';
 import { STYLE_CONFIG } from '../config/styleConfig';
 import { createAllScenes, type ManagedScene } from '../scene/scenes';
 import { HudOverlay } from './hudOverlay';
@@ -37,6 +38,7 @@ export class Engine {
   private readonly camera: THREE.PerspectiveCamera;
   private readonly scenes: readonly [ManagedScene, ManagedScene, ManagedScene];
   private readonly hud: HudOverlay;
+  private readonly story: StoryConfig;
 
   private readonly sceneTargetA: THREE.WebGLRenderTarget;
   private readonly normalTargetA: THREE.WebGLRenderTarget;
@@ -52,7 +54,8 @@ export class Engine {
 
   private readonly projVec = new THREE.Vector3();
 
-  constructor(container: HTMLElement) {
+  constructor(container: HTMLElement, story: StoryConfig = DEFAULT_STORY) {
+    this.story = story;
     const wrap = document.createElement('div');
     wrap.className = 'stage-wrap';
     container.appendChild(wrap);
@@ -154,7 +157,7 @@ export class Engine {
     this.renderer.render(this.bloomScene, this.postCamera);
 
     // Pass 6: Layer-3 Crisp Canvas2D HUD & Typography Overlay
-    this.hud.render({ frameState, calloutScreenPos });
+    this.hud.render({ frameState, calloutScreenPos, story: this.story });
   }
 
   dispose(): void {
